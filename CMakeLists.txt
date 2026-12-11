@@ -33,12 +33,21 @@ if(APPLE OR EMSCRIPTEN OR NANOFASTQ_FUZZ)
 else()
   set(_zlib_ng_default ON)
 endif()
-option(NANOFASTQ_ZLIB_NG "Statically link zlib-ng instead of the system zlib" ${_zlib_ng_default})
+option(
+  NANOFASTQ_ZLIB_NG
+  "Statically link zlib-ng instead of the system zlib"
+  ${_zlib_ng_default}
+)
 
 include(FetchContent)
 if(NANOFASTQ_ZLIB_NG)
   set(_zlib_ng_url https://github.com/zlib-ng/zlib-ng/archive/refs/tags/2.3.3.tar.gz)
-  FetchContent_Declare(zlib_ng URL ${_zlib_ng_url} DOWNLOAD_EXTRACT_TIMESTAMP TRUE EXCLUDE_FROM_ALL)
+  FetchContent_Declare(
+    zlib_ng
+    URL ${_zlib_ng_url}
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+    EXCLUDE_FROM_ALL
+  )
   set(ZLIB_COMPAT OFF CACHE BOOL "" FORCE) # keep the zng_-prefixed API
   set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
   set(ZLIB_ENABLE_TESTS OFF CACHE BOOL "" FORCE)
