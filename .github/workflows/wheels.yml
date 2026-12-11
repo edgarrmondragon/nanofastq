@@ -56,7 +56,7 @@ jobs:
 
   build_sdist:
     name: Source distribution
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-slim
     outputs:
       package-name: ${{ steps.baipp.outputs.package_name }}
       package-version: ${{ steps.baipp.outputs.package_version }}
