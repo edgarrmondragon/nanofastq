@@ -3,6 +3,8 @@
 """Test FASTQ reader."""
 
 import gzip
+import sys
+import sysconfig
 import zlib
 from pathlib import Path
 
@@ -415,3 +417,16 @@ def test_empty_values(
         (r["name"], r["description"], r["sequence"], r["quality_scores"]) for r in rows
     ]
     assert got == expected
+
+
+@pytest.mark.skipif(
+    not sysconfig.get_config_var("Py_GIL_DISABLED"),
+    reason="needs a free-threaded build",
+)
+def test_does_not_enable_the_gil() -> None:
+    # The extension declares Py_MOD_GIL_NOT_USED; otherwise importing it re-enables the GIL.
+    assert sys.version_info >= (
+        3,
+        13,
+    )  # free-threaded builds start at 3.13; narrows for ty
+    assert not sys._is_gil_enabled()  # ruff: ignore[private-member-access] (no public API)

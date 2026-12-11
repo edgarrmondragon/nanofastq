@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <cstring>
 #include <memory>
+#include <mutex>
 
 #include "fastq.h"
 
@@ -45,6 +46,13 @@ nb::object to_capsule(StreamPtr stream) {
 // GIL (DuckDB scans on its own threads), so every call into Python takes the GIL first. When
 // `seekable` is set, each read seeks to this stream's own position first, so several streams
 // over the same file object, and other reads of it in between, do not disturb one another.
+//
+// The GIL made that seek and read atomic, as long as neither releases it in between. Without the
+// GIL (free-threaded builds) another thread can seek in between, so seekable reads are serialized
+// with `seek_mutex`. It is one lock for all file objects: the streams that need it are bound by
+// Python file I/O anyway, and paths (NanoFastqOpen) never take it. On GIL builds it is a no-op.
+nb::ft_mutex seek_mutex;
+
 struct PyFileSource {
   nb::object file;
   nb::object readinto;  // None if the object has no readinto: read() is used instead
@@ -63,6 +71,10 @@ int64_t py_read(void* ctx, void* buf, size_t n, char* err, size_t err_len) {
     return -1;
   }
   nb::gil_scoped_acquire gil;
+  // PyMutex detaches from the interpreter while it waits, so this cannot deadlock against a
+  // thread that holds the lock and is waiting to re-attach.
+  std::unique_lock<nb::ft_mutex> lock{seek_mutex, std::defer_lock};
+  if (src->seekable) lock.lock();
   try {
     if (src->seekable) src->file.attr("seek")(src->offset);
     size_t got;
