@@ -33,7 +33,11 @@ if(APPLE OR EMSCRIPTEN OR NANOFASTQ_FUZZ)
 else()
   set(_zlib_ng_default ON)
 endif()
-option(NANOFASTQ_ZLIB_NG "Statically link zlib-ng instead of the system zlib" ${_zlib_ng_default})
+option(
+  NANOFASTQ_ZLIB_NG
+  "Statically link zlib-ng instead of the system zlib"
+  ${_zlib_ng_default}
+)
 
 include(FetchContent)
 if(NANOFASTQ_ZLIB_NG)
@@ -42,11 +46,12 @@ if(NANOFASTQ_ZLIB_NG)
     zlib_ng
     URL ${_zlib_ng_url}
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-    EXCLUDE_FROM_ALL)
-  set(ZLIB_COMPAT OFF CACHE BOOL "" FORCE)  # keep the zng_-prefixed API
+    EXCLUDE_FROM_ALL
+  )
+  set(ZLIB_COMPAT OFF CACHE BOOL "" FORCE) # keep the zng_-prefixed API
   set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
   set(ZLIB_ENABLE_TESTS OFF CACHE BOOL "" FORCE)
-  set(WITH_GZFILEOP OFF CACHE BOOL "" FORCE)  # only inflate is used, not the gz* file API
+  set(WITH_GZFILEOP OFF CACHE BOOL "" FORCE) # only inflate is used, not the gz* file API
   set(WITH_GTEST OFF CACHE BOOL "" FORCE)
   set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
   FetchContent_MakeAvailable(zlib_ng)
@@ -65,16 +70,22 @@ endif()
 if(NOT NANOFASTQ_FUZZ)
   execute_process(
     COMMAND "${Python_EXECUTABLE}" -m nanobind --cmake_dir
-    OUTPUT_STRIP_TRAILING_WHITESPACE OUTPUT_VARIABLE nanobind_ROOT)
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+    OUTPUT_VARIABLE nanobind_ROOT
+  )
   find_package(nanobind CONFIG REQUIRED)
 endif()
 
-set(_nanoarrow_url https://github.com/apache/arrow-nanoarrow/archive/refs/tags/apache-arrow-nanoarrow-0.9.0.tar.gz)
+set(
+  _nanoarrow_url
+  https://github.com/apache/arrow-nanoarrow/archive/refs/tags/apache-arrow-nanoarrow-0.9.0.tar.gz
+)
 FetchContent_Declare(
   nanoarrow
   URL ${_nanoarrow_url}
   DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-  EXCLUDE_FROM_ALL)  # keep nanoarrow's headers/libs out of the wheel
+  EXCLUDE_FROM_ALL # keep nanoarrow's headers/libs out of the wheel
+)
 set(NANOARROW_NAMESPACE "NanoFastq")
 FetchContent_MakeAvailable(nanoarrow)
 
@@ -113,11 +124,15 @@ else()
   string(REGEX MATCH "[0-9]+(\\.[0-9]+)+" NANOARROW_VERSION "${_nanoarrow_url}")
   execute_process(
     COMMAND "${Python_EXECUTABLE}" -c "import nanobind; print(nanobind.__version__)"
-    OUTPUT_STRIP_TRAILING_WHITESPACE OUTPUT_VARIABLE NANOBIND_VERSION COMMAND_ERROR_IS_FATAL ANY)
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+    OUTPUT_VARIABLE NANOBIND_VERSION
+    COMMAND_ERROR_IS_FATAL ANY
+  )
   if(NANOFASTQ_ZLIB_NG)
     string(REGEX MATCH "[0-9]+(\\.[0-9]+)+" ZLIB_NG_VERSION "${_zlib_ng_url}")
-    set(NANOFASTQ_SBOM_ZLIB_NG
-        ",
+    set(
+      NANOFASTQ_SBOM_ZLIB_NG
+      ",
     {
       \"type\": \"library\",
       \"bom-ref\": \"zlib-ng\",
@@ -126,10 +141,14 @@ else()
       \"licenses\": [{\"license\": {\"id\": \"Zlib\"}}],
       \"purl\": \"pkg:github/zlib-ng/zlib-ng@${ZLIB_NG_VERSION}\",
       \"externalReferences\": [{\"type\": \"distribution\", \"url\": \"${_zlib_ng_url}\"}]
-    }")
+    }"
+    )
   else()
     set(NANOFASTQ_SBOM_ZLIB_NG "")
   endif()
   configure_file(sbom.cdx.json.in "${CMAKE_CURRENT_BINARY_DIR}/sbom.cdx.json" @ONLY)
-  install(FILES "${CMAKE_CURRENT_BINARY_DIR}/sbom.cdx.json" DESTINATION "${SKBUILD_METADATA_DIR}/sboms")
+  install(
+    FILES "${CMAKE_CURRENT_BINARY_DIR}/sbom.cdx.json"
+    DESTINATION "${SKBUILD_METADATA_DIR}/sboms"
+  )
 endif()
