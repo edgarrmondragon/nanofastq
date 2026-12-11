@@ -8,6 +8,7 @@ import gzip
 import io
 import sys
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from typing import TYPE_CHECKING, Any, cast, override
 
 import pyarrow as pa
@@ -225,3 +226,25 @@ def test_duckdb_and_polars() -> None:
     # Non-seekable: duckdb probes the schema with one stream, then scans with another.
     con.register("once", read_fastq(ReadOnly(DATA, chunk=1000), batch_size=10))
     assert con.execute("select count(*) from once").fetchall() == [(1000,)]
+
+
+BIG = records(20_000)
+
+
+@pytest.mark.skipif(sys.platform == "emscripten", reason="Pyodide has no threads")
+@pytest.mark.parametrize("data", [BIG, gzip.compress(BIG)], ids=["plain", "gzip"])
+def test_concurrent_scans_of_one_file_object(data: bytes) -> None:
+    # Each stream seeks to its own position before every read, so scans on several threads at
+    # once must not see one another's reads, with the GIL or without it.
+    expected = pa.table(read_fastq(io.BytesIO(BIG)))
+    r = read_fastq(io.BytesIO(data), batch_size=100)
+    n = 8
+    barrier = threading.Barrier(n)
+
+    def scan() -> pa.Table:
+        barrier.wait()
+        return pa.table(r)
+
+    with ThreadPoolExecutor(n) as pool:
+        tables = [f.result() for f in [pool.submit(scan) for _ in range(n)]]
+    assert all(t.equals(expected) for t in tables)

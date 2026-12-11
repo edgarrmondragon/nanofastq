@@ -115,7 +115,7 @@ if(NANOFASTQ_FUZZ)
   target_compile_definitions(fastq_core PRIVATE READ_CHUNK=64 IN_CHUNK=16)
   add_subdirectory(fuzz)
 else()
-  nanobind_add_module(_core ${_stable_abi} src/module.cc)
+  nanobind_add_module(_core ${_stable_abi} FREE_THREADED src/module.cc)
   target_link_libraries(_core PRIVATE fastq_core)
   install(TARGETS _core LIBRARY DESTINATION .)
 

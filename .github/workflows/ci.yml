@@ -127,3 +127,37 @@ jobs:
         # One abi3 wheel per platform, built once from the sdist on the oldest Python and
         # installed on every supported Python.
         run: uvx --with tox-uv tox run -e "$PYTHON_VERSION" --installpkg wheelhouse/*.whl
+
+  test-free-threaded:
+    name: pytest, Python ${{ matrix.python-version }} on ${{ matrix.os }}
+    needs: build-package
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+        - ubuntu-26.04
+        - macos-26
+        - windows-2025
+        # Free-threaded builds cannot load the abi3 wheel, so each one builds its own from the sdist.
+        python-version: ["3.14t", "3.15t"]
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: Packages
+          path: dist
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Test
+        shell: bash
+        # Not tox and the dev group: polars and duckdb have no free-threaded wheels, so their
+        # tests skip. pytest's filterwarnings = error fails the run if the import re-enables
+        # the GIL.
+        run: |
+          uv venv
+          uv pip install dist/*.tar.gz -C cmake.define.NANOFASTQ_WERROR=ON pytest pyarrow
+          uv run --no-project pytest

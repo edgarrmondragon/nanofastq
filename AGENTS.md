@@ -25,6 +25,7 @@ nanofastq is a FASTQ reader written in C (nanoarrow + zlib), wrapped with nanobi
 - Keep `_core.pyi` in sync with `module.cc`; nothing checks it.
 - The version comes from git tags (setuptools-scm). Don't set it in `pyproject.toml`; any job that builds the package needs `fetch-depth: 0`.
 - The parser validates a whole record (structure, lengths, UTF-8) before appending it, so a bad record never leaves a half-built row. Keep it that way.
+- Free-threaded Python (3.14t, 3.15t) gets its own wheels: it can't load abi3, and `abi3t` needs nanobind's split mode, which adds a runtime dependency. The module declares `FREE_THREADED`, so any state that Python calls share needs a lock (see `seek_mutex` in `module.cc`). The `test-free-threaded` CI job and `test_does_not_enable_the_gil` check this. Details in `FREETHREADED.md`.
 - Output must stay identical to biobear's (`benchmarks/check.py`).
 - Workflow actions are pinned by SHA with a `# vX.Y.Z` comment, and runner images are pinned too; Renovate updates both. zizmor (pedantic) runs in pre-commit.
 - PR titles use Conventional Commits (`feat:`, `fix:`, `ci:`, `chore(deps):`, ...). `.github/semantic.yml` enforces this, and Release Drafter derives labels, sections and version bumps from them.
