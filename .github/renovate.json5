@@ -23,7 +23,8 @@
       "managerFilePatterns": ["/^CMakeLists\\.txt$/"],
       "matchStrings": [
         // https://github.com/<owner>/<repo>/archive/refs/tags/<prefix><version>.tar.gz
-        "https://github\\.com/(?<depName>[^/\\s]+/[^/\\s]+)/archive/refs/tags/(?<prefix>[^/\\s]*?)(?<currentValue>\\d+(?:\\.\\d+)*)\\.tar\\.gz",
+        // The version may carry a release-candidate suffix, as in "apache-arrow-nanoarrow-0.10.0-rc0".
+        "https://github\\.com/(?<depName>[^/\\s]+/[^/\\s]+)/archive/refs/tags/(?<prefix>[^/\\s]*?)(?<currentValue>\\d+(?:\\.\\d+)*(?:-rc\\.?\\d+)?)\\.tar\\.gz",
       ],
       "datasourceTemplate": "github-releases",
       // Tags like "apache-arrow-nanoarrow-0.9.0": compare on the bare version, keep the prefix.
