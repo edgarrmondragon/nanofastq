@@ -5,7 +5,7 @@
 [![Package Version](https://img.shields.io/pypi/v/nanofastq.svg?logo=pypi&logoColor=FFE873&color=blue)](https://pypi.org/project/nanofastq/)
 [![CodSpeed](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://codspeed.io/edgarrmondragon/nanofastq)
 
-Tiny [FASTQ] reader (C + nanoarrow) exposing `__arrow_c_stream__`.
+Tiny [FASTQ] reader (C + nanoarrow) exposing [`__arrow_c_stream__`][__arrow_c_stream__].
 
 ```python
 import pyarrow as pa
@@ -101,3 +101,4 @@ Windows, zlib; their notices are in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICE
 [setuptools-scm]: https://setuptools-scm.readthedocs.io
 [tox]: https://tox.wiki
 [ty]: https://docs.astral.sh/ty/
+[__arrow_c_stream__]: https://arrow.apache.org/docs/format/CDataInterface/PyCapsuleInterface.html#arrowstream-export

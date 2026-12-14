@@ -2,7 +2,7 @@
 build-backend = "scikit_build_core.build"
 requires = [
   "nanobind>=2",
-  "scikit-build-core>=0.11",
+  "scikit-build-core>=1",
 ]
 
 [project]
@@ -60,6 +60,7 @@ dev = [
 [tool.setuptools_scm]
 
 [tool.scikit-build]
+minimum-version = "1.0"
 [tool.scikit-build.cmake]
 build-type = "Release"
 version = ">=3.28"
@@ -69,8 +70,6 @@ exclude = [ ".github" ]
 install-dir = "nanofastq"
 py-api = "cp312"
 packages = [ "src/nanofastq" ]
-[tool.scikit-build.metadata.version]
-provider = "scikit_build_core.metadata.setuptools_scm"
 
 [tool.uv]
 cache-keys = [
@@ -180,3 +179,6 @@ commands = [
 description = "run tests on Python {py_dot_ver}"
 dependency_groups = [ "dev" ]
 commands = [ [ "pytest", { replace = "posargs", extend = true, substitute = true } ] ]
+
+[[tool.dynamic-metadata]]
+provider = "scikit_build_core.metadata.setuptools_scm"
