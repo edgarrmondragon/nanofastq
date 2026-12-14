@@ -128,8 +128,11 @@ jobs:
 
   # macOS arm64 runners are scarce and a queued job is dropped after ~15 minutes without
   # starting, so macOS gets one job (build plus every Python) instead of one per matrix cell.
+  # It also skips pull requests: wheels.yml builds and tests on macOS for PRs that touch the
+  # code or the build, and this job still runs on pushes to main and on the schedule.
   macos:
     name: Build wheel and pytest on macos-26
+    if: github.event_name != 'pull_request'
     needs: build-package
     runs-on: macos-26
     steps:
