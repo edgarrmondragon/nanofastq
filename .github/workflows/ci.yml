@@ -74,7 +74,6 @@ jobs:
       matrix:
         os:
         - ubuntu-26.04
-        - macos-26
         - windows-2025
     steps:
       - uses: actions/download-artifact@v8.0.2
@@ -105,7 +104,6 @@ jobs:
       matrix:
         os:
         - ubuntu-26.04
-        - macos-26
         - windows-2025
         # Derived from the package's "Programming Language :: Python :: 3.x" classifiers.
         python-version: ${{ fromJson(needs.build-package.outputs.supported-python-versions) }}
@@ -127,3 +125,29 @@ jobs:
         # One abi3 wheel per platform, built once from the sdist on the oldest Python and
         # installed on every supported Python.
         run: uvx --with tox-uv tox run -e "$PYTHON_VERSION" --installpkg wheelhouse/*.whl
+
+  # macOS arm64 runners are scarce and a queued job is dropped after ~15 minutes without
+  # starting, so macOS gets one job (build plus every Python) instead of one per matrix cell.
+  macos:
+    name: Build wheel and pytest on macos-26
+    needs: build-package
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: Packages
+          path: dist
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Build wheel from the sdist
+        env:
+          # The lowest supported Python: the abi3 wheel built here must run on all newer ones.
+          PYTHON_VERSION: ${{ fromJson(needs.build-package.outputs.supported-python-versions)[0] }}
+        # NANOFASTQ_WERROR turns warnings in our own C code into errors (GCC/Clang only).
+        run: uv build --wheel --python "$PYTHON_VERSION" -C cmake.define.NANOFASTQ_WERROR=ON --out-dir wheelhouse dist/*.tar.gz
+      - name: Test
+        env:
+          TOX_ENVS: ${{ join(fromJson(needs.build-package.outputs.supported-python-versions), ',') }}
+        run: uvx --with tox-uv tox run -e "$TOX_ENVS" --installpkg wheelhouse/*.whl
