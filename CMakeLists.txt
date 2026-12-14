@@ -78,7 +78,7 @@ endif()
 
 set(
   _nanoarrow_url
-  https://github.com/apache/arrow-nanoarrow/archive/refs/tags/apache-arrow-nanoarrow-0.9.0.tar.gz
+  https://github.com/apache/arrow-nanoarrow/archive/refs/tags/apache-arrow-nanoarrow-0.10.0-rc0.tar.gz
 )
 FetchContent_Declare(
   nanoarrow
