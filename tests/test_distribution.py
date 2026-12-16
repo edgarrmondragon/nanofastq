@@ -6,7 +6,7 @@ import json
 import re
 from importlib.metadata import distribution
 
-from nanofastq import nanoarrow_version
+from nanofastq import nanoarrow_version, nanoarrow_version_info
 
 
 def test_nanoarrow_version() -> None:
@@ -15,6 +15,9 @@ def test_nanoarrow_version() -> None:
     assert matched is not None, (
         "we should not ship a wheel built against a nanoarrow snapshot or prerelease"
     )
+
+    assert len(nanoarrow_version_info) == 3
+    assert all(part >= 0 for part in nanoarrow_version_info)
 
 
 def test_sbom_lists_compiled_in_components() -> None:

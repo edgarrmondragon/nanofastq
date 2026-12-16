@@ -124,6 +124,8 @@ void py_release(void* ctx) {
 NB_MODULE(_core, m) {
   m.doc() = "Native FASTQ -> Arrow C stream reader";
   m.attr("nanoarrow_version") = NANOARROW_VERSION;
+  m.attr("nanoarrow_version_info") =
+      nb::make_tuple(NANOARROW_VERSION_MAJOR, NANOARROW_VERSION_MINOR, NANOARROW_VERSION_PATCH);
   m.def(
       "open_stream",
       [](const std::string& path, int64_t batch_size) {
