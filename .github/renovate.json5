@@ -27,6 +27,9 @@
         "https://github\\.com/(?<depName>[^/\\s]+/[^/\\s]+)/archive/refs/tags/(?<prefix>[^/\\s]*?)(?<currentValue>\\d+(?:\\.\\d+)*(?:-rc\\.?\\d+)?)\\.tar\\.gz",
       ],
       "datasourceTemplate": "github-releases",
+      // The default, semver-coerced, drops pre-release suffixes, so it sees "0.10.0-rc0" as equal to
+      // "0.10.0" and never offers the final release. Strict semver orders them correctly.
+      "versioningTemplate": "semver",
       // Tags like "apache-arrow-nanoarrow-0.9.0": compare on the bare version, keep the prefix.
       "extractVersionTemplate": "^{{{prefix}}}(?<version>.+)$",
     },
