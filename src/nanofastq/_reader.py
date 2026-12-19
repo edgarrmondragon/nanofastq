@@ -54,7 +54,7 @@ def _tell_if_seekable(file: BinaryReadable) -> int | None:
     try:
         if (seekable := getattr(file, "seekable", None)) is None or not seekable():
             return None
-        return file.tell()  # type: ignore[attr-defined,no-any-return]  # ty: ignore[missing-attribute]
+        return file.tell()  # mypy: ignore[attr-defined,no-any-return]  # ty: ignore[missing-attribute]
     except (AttributeError, OSError, ValueError):
         return None
 

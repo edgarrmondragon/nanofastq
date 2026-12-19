@@ -27,7 +27,7 @@ for name, impls in CASES:
     for impl in impls:
         res = []
         for _ in range(runs + 1):  # first run is a warm-up (page cache)
-            p = subprocess.run(
+            p = subprocess.run(  # ruff: ignore[subprocess-without-shell-equals-true]
                 [sys.executable, "-I", str(run_one), impl, str(data / name)],
                 capture_output=True,
                 text=True,
