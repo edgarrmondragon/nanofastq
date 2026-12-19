@@ -47,7 +47,7 @@ jobs:
         with:
           enable-cache: false
       - run: uv sync --python python
-      - uses: CodSpeedHQ/action@v5.8.1
+      - uses: CodSpeedHQ/action@v5.8.3
         with:
           mode: simulation
           run: uv run pytest benchmarks/test_perf.py --codspeed
