@@ -96,7 +96,7 @@ autolabeler:
       - '/^(chore|ci|test|build)(\(.+\))?:/i'
 
 category-template: '### $TITLE'
-change-template: '- $TITLE [#$NUMBER](https://github.com/edgarrmondragon/nanofastq/pull/$NUMBER) (from @$AUTHOR)'
+change-template: '- $CHANGE_TITLE [#$CHANGE_REFERENCE]($CHANGE_URL) (from [@$CHANGE_AUTHOR]($CHANGE_AUTHOR_URL))'
 change-title-escapes: '\<*_&'
 
 version-resolver:
