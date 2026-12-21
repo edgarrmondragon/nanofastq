@@ -78,6 +78,9 @@
       "matchManagers": ["custom.regex"],
       "matchFileNames": ["CMakeLists.txt"],
       "semanticCommitType": "fix",
+      // The base preset sets `labels: ["dependencies"]`, which Release Drafter files under Maintenance.
+      // `labels` is not mergeable, so this replaces it; the autolabeler adds `fix` from the title.
+      "labels": [],
     },
     {
       "description": "Bump all runner labels together; leave them to manual review since a new image can shift CodSpeed's measurements",
