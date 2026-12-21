@@ -45,13 +45,13 @@ Source = "https://github.com/edgarrmondragon/nanofastq"
 
 [dependency-groups]
 dev = [
-  "duckdb",
+  "duckdb>=2",
   "memray>=1.20; sys_platform!='win32'",
   "mypy>=2.5",
-  "polars",
-  "pyarrow",
+  "polars>=2",
+  "pyarrow>=26",
   "pyarrow-stubs>=20.0.0.20260819",
-  "pytest",
+  "pytest>=9",
   "pytest-codspeed>=5.0.4",
   "ty>=1.5",
 ]
@@ -161,7 +161,7 @@ testpaths = [ "tests" ]
 
 [tool.tox]
 requires = [
-  "tox>=4.67",
+  "tox>=4.68",
 ]
 env_list = [
   { prefix = "3.", start = 12 },
