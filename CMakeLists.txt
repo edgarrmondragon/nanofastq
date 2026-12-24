@@ -41,7 +41,10 @@ option(
 
 include(FetchContent)
 if(NANOFASTQ_ZLIB_NG)
-  set(_zlib_ng_url https://github.com/zlib-ng/zlib-ng/archive/refs/tags/2.3.3.tar.gz)
+  set(
+    _zlib_ng_url
+    https://github.com/zlib-ng/zlib-ng/archive/refs/tags/2.4.0-rc2.tar.gz
+  )
   FetchContent_Declare(
     zlib_ng
     URL ${_zlib_ng_url}
