@@ -45,12 +45,13 @@ Source = "https://github.com/edgarrmondragon/nanofastq"
 
 [dependency-groups]
 dev = [
+  "adbc-driver-manager>=1.13",
   "duckdb>=2",
   "memray>=1.20; sys_platform!='win32'",
   "mypy>=2.5",
   "polars>=2",
   "pyarrow>=26",
-  "pyarrow-stubs>=20.0.0.20260819",
+  "pyarrow-stubs>=26",
   "pytest>=9",
   "pytest-codspeed>=5.0.4",
   "ty>=1.5",

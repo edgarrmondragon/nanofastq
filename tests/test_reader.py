@@ -70,14 +70,27 @@ def test_rescan(fastq: Path) -> None:
     assert pa.table(r).equals(pa.table(r))
 
 
-def test_polars_and_duckdb(fastq: Path) -> None:
-    duckdb = pytest.importorskip("duckdb")
+def test_polars(fastq: Path) -> None:
     pl = pytest.importorskip("polars")
 
     assert pl.DataFrame(read_fastq(fastq)).height == 2
+
+
+def test_duckdb(fastq: Path) -> None:
+    duckdb = pytest.importorskip("duckdb")
+
     r = read_fastq(fastq)
     duckdb.register("fastq", r)
     assert duckdb.execute("select count(*) from fastq").fetchall() == [(2,)]
+
+
+def test_adbc(fastq: Path) -> None:
+    dbapi = pytest.importorskip("adbc_driver_duckdb.dbapi")
+
+    reader = read_fastq(fastq)
+    with dbapi.connect() as conn, conn.cursor() as cur:
+        cur.adbc_ingest("fastq", reader)  # ty: ignore[invalid-argument-type]
+        assert cur.execute("select count(*) from fastq").fetchall() == [(2,)]
 
 
 def test_malformed(tmp_path: Path) -> None:
