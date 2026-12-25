@@ -28,13 +28,27 @@ duckdb.sql("select * from fastq").fetchall()
 
 ### Load into a Polars dataframe
 
-Note: this also requires installing PyArrow.
+> [!NOTE]
+> This also requires installing PyArrow.
 
 ```python
 import polars as pl
 from nanofastq import read_fastq
 
 df = pl.DataFrame(read_fastq("example.fastq"))
+```
+
+### Load with an ADBC driver
+
+> [!NOTE]
+> This also requires installing PyArrow.
+
+```python
+from adbc_driver_manager import dbapi
+from nanofastq import read_fastq
+
+with dbapi.connect(driver="duckdb", uri=":memory:") as conn, conn.cursor() as cur:
+    cur.adbc_ingest("fastq", read_fastq("example.fastq"))
 ```
 
 ### Reading file-like objects
